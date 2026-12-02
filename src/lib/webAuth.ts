@@ -169,13 +169,14 @@ const STATE_NONCE_KEY = 'hearqa-karaoke-web-oauth-nonce';
  *  for in App.tsx) delivers the URL to `handleNativeOAuthRedirect` below.
  *
  *  THIS SCHEME MUST MATCH THE MANIFEST, AND IT IS NOT TYPE-CHECKED.
- *  When karaoke was forked out of hearqa-tv this constant kept saying
- *  `com.hearqa.tv://oauthredirect` while the manifest correctly registered
+ *  When karaoke was forked out of a sibling HearQA app this constant kept
+ *  saying the SOURCE app's scheme while the manifest correctly registered
  *  `com.hearqa.karaoke`. Nothing failed to compile and nothing failed to run —
  *  Android simply routed the completed sign-in to whichever app owns the
- *  scheme. With both apps installed (the normal case for a HearQA user) the
- *  IPTV app came to the foreground holding the session, and karaoke could
- *  never sign in at all. Measured on a real device 2026-08-04.
+ *  scheme. With both apps installed (the normal case for a user with more than
+ *  one HearQA app) that other app came to the foreground holding the session,
+ *  and karaoke could never sign in at all. Measured on a real device
+ *  2026-08-04; `scripts/check-oauth-scheme.mjs` now makes it a red build.
  *
  *  A clean phone would merely have failed the redirect, so this is invisible
  *  unless both apps are present. If this app is ever renamed again, change it

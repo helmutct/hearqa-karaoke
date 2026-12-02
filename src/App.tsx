@@ -9,11 +9,12 @@
  *
  * WHY THIS IS ITS OWN APP
  * =======================
- * It used to be a tab inside `hearqa-tv`, which is an IPTV player. It was the
- * only nav destination with no capability gate — Movies/Series check the
- * active IPTV source and disappear when it cannot serve them, while Karaoke
- * was always present — so an IPTV store listing carried a permanently visible
- * Karaoke tab. Different product, different store listing, different app.
+ * It began as a tab inside a larger TV app whose other destinations were
+ * capability-gated — they checked what the signed-in account could serve and
+ * disappeared when it could not — while Karaoke had no such gate and was
+ * therefore always on screen. A tab that is always visible inside a product
+ * it does not belong to is a second product in the wrong store listing.
+ * Different product, different store listing, different app.
  *
  * Shipping the same three targets as its siblings, from one `src/`:
  *   Tizen        `vite.config.ts`      → dist/      (inlined, chrome69)

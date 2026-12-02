@@ -5,12 +5,14 @@
  *   3. The TV's system language (navigator.language ← Tizen system locale).
  *   4. English.
  *
- * Forked from `hearqa-tv/src/lib/i18n.ts` when karaoke became its own app.
- * The MECHANISM is identical on purpose — `scripts/check-i18n.mjs` parses this
+ * Forked from a sibling app's i18n when karaoke became its own app. The
+ * MECHANISM is identical on purpose — `scripts/check-i18n.mjs` parses this
  * file's shape, so the `const XX: Dict = {` blocks must stay literal and in
- * LOCALES order. Only the DICTIONARY is different: the TV app carries 104 keys
- * of IPTV vocabulary that mean nothing here, so this ships the 11 karaoke keys
- * and nothing else.
+ * LOCALES order. Only the DICTIONARY is different, and deliberately small:
+ * a fork copies the parent's whole string table, most of which names screens
+ * this app does not have. Carrying those keys makes every one of them a
+ * translation obligation in 8 locales for nothing, so this ships the karaoke
+ * keys and nothing else.
  */
 
 import { useEffect, useReducer } from 'react';

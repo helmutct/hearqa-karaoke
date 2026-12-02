@@ -2,7 +2,7 @@
  * TV remote handling. Registers the non-default keys we need with Tizen's
  * `tvinputdevice` (volume/power stay platform-handled) and exposes a tiny
  * keyCode → action map + a React hook so screens can handle Back / colour /
- * media / number keys consistently. The whole app is fully operable on the
+ * media keys consistently. The whole app is fully operable on the
  * D-pad alone; voice + phone companion are optional layers on top.
  */
 
@@ -28,8 +28,6 @@ export const KEY = {
   BACK: 10009, // Tizen RETURN
   RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406,
   PLAY: 415, PAUSE: 19, STOP: 413, PLAYPAUSE: 10252,
-  CH_UP: 427, CH_DOWN: 428,
-  N0: 48, N9: 57,
 } as const;
 
 // Registering a key CLAIMS it from the platform: Tizen then delivers it to
@@ -37,22 +35,17 @@ export const KEY = {
 // is strictly worse than not registering it — the press is swallowed rather
 // than falling through to the TV's own behaviour.
 //
-// That is what digits '0'-'9' did here until 2026-08-04. They were registered
-// and there was a complete, correct `makeChannelNumberBuffer()` to consume
-// them — with ZERO call sites in the entire repo. Direct channel-number entry
-// therefore did nothing at all on a real remote, while still taking the keys.
+// That is what the digits '0'-'9' and Channel Up/Down did here. They were
+// registered, and the digits even had a complete, correct number buffer to
+// consume them — with ZERO call sites in the entire repo. So they did nothing
+// at all on a real remote while still taking the keys from the TV.
 //
-// Re-adding them requires the FEATURE, not just the registration, and that is
-// blocked on data neither IPTV path currently keeps: `m3u_parser.py` reads
-// `tvg-chno-id` as an alias for `tvg_id` but never `tvg-chno` itself, and
-// `xtream.py` drops the panel's `num`. Both discard the channel number at
-// parse time, so there is nothing for a typed number to select. Wire that
-// through first (parser → model → API → `Channel` → a number index), then an
-// on-screen digit overlay, then register these again.
+// THE RULE, not the anecdote: add a key to this list only in the same change
+// that adds the code which handles it. A registration without a handler is
+// not harmlessly inert — it is a key the user presses and nothing happens.
 const REGISTER = [
   'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue',
   'MediaPlay', 'MediaPause', 'MediaStop', 'MediaPlayPause',
-  'ChannelUp', 'ChannelDown',
 ];
 
 let registered = false;
@@ -97,7 +90,7 @@ export function railHasFocus(): boolean {
   return !!document.querySelector('[data-nav][data-focused]');
 }
 
-// `makeChannelNumberBuffer()` lived here and was deleted 2026-08-04: complete,
-// correct, and called from nowhere. See the REGISTER comment above for what
-// direct channel-number entry actually needs before it can come back — it is a
-// backend/data change, not a UI one. Recover it from git if that work starts.
+// A `makeChannelNumberBuffer()` lived here and was deleted: complete,
+// correct, and called from nowhere. See the REGISTER comment above — the
+// lesson it left is that code written for a key nobody dispatches reads as a
+// working feature to everyone who finds it afterwards.

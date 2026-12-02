@@ -1,11 +1,13 @@
 /**
  * Tizen capability probe.
  *
- * In `hearqa-tv` this lives in `player/createPlayer.ts`, because there it also
- * SELECTS a playback engine (AVPlay vs ExoPlayer vs hls.js). This app has no
- * player of its own — the song plays inside the `tv-karaoke.html` iframe, which
- * owns its own YouTube/`<video>` element — so there is no engine to choose and
- * nothing here should pull in the IPTV player layer.
+ * This probe is ONLY a probe. It answers "is this a Samsung television?" and
+ * nothing else — in particular it does not pick a playback engine, because
+ * this app has no player of its own: the song plays inside the
+ * `tv-karaoke.html` iframe, which owns its own YouTube/`<video>` element.
+ * Keep it that way. The moment a capability probe starts returning an engine,
+ * every caller that only wanted to know what device it is on drags a whole
+ * player layer into its bundle.
  *
  * What remains is the part `webShell/deviceClass.ts` actually needs: is this a
  * real Samsung television? `webapis.avplay` exists only on a Tizen TV, so its

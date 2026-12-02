@@ -6,14 +6,14 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * The web app (`dist-web`, same bundle as the PWA) ships INSIDE the WebView —
  * zero UI/route/i18n divergence from `karaoke.hearqa.com`.
  *
- * UNLIKE `hearqa-tv`, this wrapper carries NO native player. That app needs a
- * Kotlin ExoPlayer plugin because it streams arbitrary IPTV origins, which a
- * WebView cannot fetch (CORS, mixed content, self-signed certs). Here the song
- * plays inside the `tv-karaoke.html` iframe against YouTube or a plain https
- * URL — ordinary web playback the WebView handles natively. So the wrapper
- * exists for reach (a Play Store / Google TV listing, a launcher icon) and for
- * `AndroidTvInfo`, which tells `deviceClass.ts` this is a television rather
- * than a phone. Nothing here needs to escape the browser engine.
+ * This wrapper carries NO native player, and must not grow one. The song plays
+ * inside the `tv-karaoke.html` iframe against YouTube or a plain https URL —
+ * ordinary web playback the WebView handles natively. A native engine only
+ * earns its place when the thing being played is something a WebView CANNOT
+ * fetch, and nothing karaoke plays is. So the wrapper exists for reach (a Play
+ * Store / Google TV listing, a launcher icon) and for `AndroidTvInfo`, which
+ * tells `deviceClass.ts` this is a television rather than a phone. Nothing
+ * here needs to escape the browser engine.
  *
  * `server.hostname` below is NOT a network config — assets still load from
  * the bundled `webDir` (Capacitor intercepts the request), this only changes
@@ -21,14 +21,14 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * it, both because Capacitor's undeclared default origin is `https://localhost`:
  *  1. Google sign-in (`webAuth.ts`'s `getRedirectUri()` = `location.origin+'/'`)
  *     sends `https://localhost/` as the OAuth `redirect_uri`, which isn't in
- *     Cognito's allowed callback list (only `https://tv.hearqa.com/` etc. are)
- *     — Cognito's Hosted UI rejects it with a generic "An error was
- *     encountered with the requested page."
+ *     Cognito's allowed callback list (only `https://karaoke.hearqa.com/` and
+ *     the other real app hosts are) — Cognito's Hosted UI rejects it with a
+ *     generic "An error was encountered with the requested page."
  *  2. The BFF's session cookies (`hearqa_ai/auth_bff/router.py`) are
  *     `Domain=.hearqa.com; SameSite=Lax` — from a `https://localhost` origin,
  *     any fetch to `ai.hearqa.com` is CROSS-SITE (localhost shares no
  *     registrable domain with hearqa.com), so `SameSite=Lax` silently drops
- *     the cookie; from `https://tv.hearqa.com`, it's same-SITE (same
+ *     the cookie; from `https://karaoke.hearqa.com`, it's same-SITE (same
  *     registrable domain, different subdomain), so it's sent normally.
  * Declaring the real hostname fixes both for free, using the EXACT callback
  * URL Cognito already has registered — no backend/Cognito changes needed.
@@ -41,15 +41,15 @@ const config: CapacitorConfig = {
     hostname: 'karaoke.hearqa.com',
     androidScheme: 'https',
     // Without this, any in-app navigation to a DIFFERENT host (e.g.
-    // `window.location.assign('https://hearqa.com/...')` from Settings/
-    // NoIptvSourceState's "open in-app" CTAs) is intercepted by Capacitor's
-    // native WebViewClient and thrown out to the OS's system browser instead
-    // of staying in this WebView — the exact same broken hand-off `_blank`
-    // caused (separate cookie jar, user appears logged out), just via a
-    // different code path the `.assign()` fix didn't account for. Found
-    // 2026-07-22: `hostname` above only covers `tv.hearqa.com` itself; every
-    // in-app link to the main site (Settings, IPTV source setup) targets the
-    // apex `hearqa.com`, a different host, so it needs its own entry here.
+    // `window.location.assign('https://hearqa.com/...')` from `PairScreen`'s
+    // "continue here" or `SignInScreen`'s terms / privacy / forgot-password
+    // links) is intercepted by Capacitor's native WebViewClient and thrown
+    // out to the OS's system browser instead of staying in this WebView — the
+    // exact same broken hand-off `_blank` caused (separate cookie jar, user
+    // appears logged out), just via a different code path the `.assign()` fix
+    // didn't account for. Found 2026-07-22: `hostname` above only covers
+    // karaoke's own host; every in-app link to the main site targets the apex
+    // `hearqa.com`, a different host, so it needs its own entry here.
     //
     // ONLY the bare apex — do NOT add `*.hearqa.com` (regressed 2026-07-22,
     // fixed same day): that wildcard also matches `auth.hearqa.com`, which is

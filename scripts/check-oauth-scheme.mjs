@@ -10,16 +10,18 @@
  * compiler, linter or test reads both.
  *
  * WHAT THIS EXISTS TO CATCH (found on a real device 2026-08-04):
- *   When karaoke was forked out of hearqa-tv, the manifest was updated to
- *   `com.hearqa.karaoke://oauthredirect` but the constant still said
- *   `com.hearqa.tv://oauthredirect`. The app compiled, launched, and rendered
- *   its sign-in screen perfectly. Then Google sign-in completed and Android
- *   handed the session to the IPTV app, because that is the app which owns the
- *   `com.hearqa.tv` scheme. Karaoke could not sign in at all.
+ *   This app was forked from a sibling HearQA app. The manifest was updated to
+ *   `com.hearqa.karaoke://oauthredirect` but the constant still carried the
+ *   SOURCE app's scheme. The app compiled, launched, and rendered its sign-in
+ *   screen perfectly. Then Google sign-in completed and Android handed the
+ *   session to that other app, because it is the one that owns the scheme.
+ *   Karaoke could not sign in at all.
  *
  *   The failure is invisible on a phone that has only ONE of the apps: the
  *   redirect just fails. It only misroutes when both are installed — which is
- *   the normal case for a real HearQA user, and the hardest case to test.
+ *   the normal case for a user with more than one HearQA app, and the hardest
+ *   case to test. Every future fork inherits the same trap, which is why this
+ *   check outlives the app it was written for.
  *
  * Also checks the appId in capacitor.config.ts, since the scheme convention is
  * `<appId>://oauthredirect` and a rename that misses one of the three is the

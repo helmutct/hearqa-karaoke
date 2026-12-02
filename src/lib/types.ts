@@ -1,33 +1,29 @@
 /**
  * Shared data contracts for the karaoke stage.
  *
- * WHAT THIS USED TO BE
- * ====================
- * 288 lines of IPTV and VOD vocabulary — `MediaEnvelope`, `UserSource`,
- * `VodItem`, `SeriesDetail`, `Channel`, `Programme` and a dozen more —
- * inherited wholesale when Karaoke was still a tab inside `hearqa-tv`. Its own
- * header said "only what the TV consumes", which stopped being true the moment
- * this became its own app (see `App.tsx`: *"Different product, different store
- * listing, different app"*).
+ * WHY THIS FILE IS ONE INTERFACE LONG
+ * ===================================
+ * It used to be 288 lines. When karaoke was forked out of a larger TV app it
+ * inherited that app's whole vocabulary of media/catalogue/programme types,
+ * and its own header still claimed to hold "only what this app consumes" —
+ * which stopped being true the moment this became its own app (see `App.tsx`:
+ * *"Different product, different store listing, different app"*).
  *
- * Measured before deleting: **18 of the 20 exported types had ZERO uses**, and
- * the two that grepped as used were `Channel` (matched only inside prose
- * comments) and `TvTokens` (genuinely used, 9 times). None of the five IPTV
- * playback fields on `MediaEnvelope` — `proxiedUrl`, `streamFormat`,
- * `altUrls`, `sourceId`, `headers` — was read anywhere in this app.
+ * Measured before deleting: **18 of the 20 exported types had ZERO uses**. One
+ * of the two that grepped as used matched only inside prose comments. Just
+ * `TvTokens` was genuinely read, 9 times — and it is all that is left here.
  *
- * WHY IT MATTERS RATHER THAN BEING HARMLESS DEAD CODE
- * ===================================================
- * A vendored copy of `MediaEnvelope` that nothing reads still LOOKS like a
- * contract this app honours, so a drift guard would police it, a reader would
- * trust it, and the next person adding playback here would extend the wrong
- * type. The karaoke stage plays YouTube through the party queue; it has no
- * IPTV source, no HLS, and no envelope. Saying so in seven lines is more
- * accurate than saying nothing in 288.
+ * WHY THAT MATTERED RATHER THAN BEING HARMLESS DEAD CODE
+ * ======================================================
+ * A vendored type that nothing reads still LOOKS like a contract this app
+ * honours: a drift guard would police it, a reader would trust it, and the
+ * next person adding playback here would extend it instead of writing what
+ * they actually need. The karaoke stage plays YouTube through the party queue
+ * and nothing else — no catalogue, no stream envelope, no adaptive manifest.
+ * Saying that in a few lines is more accurate than implying otherwise in 288.
  *
- * `hearqa-tv` keeps the full set — it is the app that actually plays IPTV
- * (40 uses of those fields), and its copy is the one the envelope drift guard
- * checks.
+ * So the rule for this file: a type lands here when a second module reads it,
+ * not in advance of one.
  */
 
 /** Cognito tokens for a paired television, persisted between launches. */

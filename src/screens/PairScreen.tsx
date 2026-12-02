@@ -84,9 +84,10 @@ export function PairScreen({ pair, error }: { pair: PairStart | null; error: str
                   style={continueButton}
                   // Same-window navigation, NOT `window.open(..., '_blank')` — on
                   // the Android app, `_blank`/a new tab is thrown to the OS's
-                  // system browser, a separate cookie jar from this WebView's
-                  // own signed-in session (see `NoIptvSourceState.tsx`'s
-                  // `openIptvSettings` doc for the full reasoning). Today's
+                  // system browser, which has a separate cookie jar from this
+                  // WebView: the user arrives on hearqa.com logged OUT, even
+                  // though the app they just left is logged in, and the pairing
+                  // they came to finish cannot complete. Today's
                   // routing never actually reaches this branch on Android (see
                   // `isBrowserWeb()`'s doc — PairScreen only mounts when
                   // `isRealTv()` is true, where `isBrowserWeb()` is always
