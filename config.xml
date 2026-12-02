@@ -26,7 +26,6 @@
 
   <!-- HearQA backends -->
   <access origin="https://ai.hearqa.com" subdomains="true"/>
-  <access origin="https://api.hearqa.com" subdomains="true"/>
   <access origin="https://auth.hearqa.com" subdomains="true"/>
   <access origin="wss://asr.hearqa.com" subdomains="true"/>
   <!-- Arbitrary IPTV provider hosts (the home-network fetch path). -->

@@ -1,8 +1,7 @@
 # Toolchain pins.
 #
-# JDK 25 matches hearqa-api (hearqa-api/mise.toml), so the monorepo needs ONE
-# JDK rather than two. Verified: `./gradlew :app:assembleDebug` succeeds on 25
-# for both this app and hearqa-tv.
+# Dois JDKs, de propósito — ver `[tools]` abaixo. (O 25 vinha do backend Java,
+# apagado em 2026-12; ficou porque o `assembleDebug` já estava verificado nele.)
 #
 # Mise shims on PATH do NOT override Gradle's own JDK resolution, so JAVA_HOME
 # must be set explicitly when invoking gradlew:
@@ -13,7 +12,7 @@
 # than Gradle supports; if it reports "invalid source release", it is OLDER
 # than the target. Both mean JAVA_HOME is pointing somewhere unintended.
 [tools]
-# 25 for parity with hearqa-api; 21 because Gradle 8.14.3 cannot parse class
+# 25 é o pin herdado; 21 porque o Gradle 8.14.3 não lê class
 # file major version 69 and the ANDROID build needs it. Both installed, and
 # android/gradle.properties pins org.gradle.java.home at the 21 install so the
 # Android build never depends on which one is active.
