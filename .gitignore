@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.wgt
+.DS_Store
+dist-web/
+
+# Build output
+dist/
+dist-web/

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tizen TV Web Application manifest for HearQA / Adi.
+
+  KEY POINTS:
+  - <access origin="*"> + the http://tizen.org/privilege/internet privilege let
+    the app fetch ANY provider host (the user's own IPTV panel) directly from the
+    TV's home network. Because Tizen web apps whitelist origins here, there is NO
+    browser CORS restriction — so a Cloudflare/geo-blocked panel that our servers
+    can't reach loads fine from the TV's residential IP. This is the whole reason
+    the TV app exists (see the capability-detection / client-ingest backend).
+  - tv.inputdevice → register the remote's media/colour/number keys.
+  - The app is a single-page Vite/React build; `content src` points at the bundle.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://hearqa.com/tv"
+        version="0.1.0"
+        viewmodes="maximized">
+  <name>HearQA Karaoke</name>
+  <description>Adi — live TV, movies + AI, controlled by your remote or your voice.</description>
+  <author href="https://hearqa.com" email="support@hearqa.com">HearQA</author>
+
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+
+  <!-- HearQA backends -->
+  <access origin="https://ai.hearqa.com" subdomains="true"/>
+  <access origin="https://api.hearqa.com" subdomains="true"/>
+  <access origin="https://auth.hearqa.com" subdomains="true"/>
+  <access origin="wss://asr.hearqa.com" subdomains="true"/>
+  <!-- Arbitrary IPTV provider hosts (the home-network fetch path). -->
+  <access origin="*" subdomains="true"/>
+
+  <!-- Privileges -->
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <!-- systeminfo + productinfo: read the panel's REAL physical resolution so the
+       video plane (a hardware overlay addressed in PHYSICAL panel pixels) can be
+       scaled to match the DOM's fixed 1920 logical canvas. Without these, the
+       systeminfo DISPLAY query returns a bogus value and productinfo throws. -->
+  <tizen:privilege name="http://tizen.org/privilege/systeminfo"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
+
+  <tizen:application id="hearqaKA01.HearQAKaraoke"
+                     package="hearqaKA01"
+                     required_version="5.5"/>
+
+  <tizen:profile name="tv"/>
+
+  <!-- Full-screen, landscape; allow mixed content so http IPTV segments play. -->
+  <tizen:setting screen-orientation="landscape"
+                 context-menu="disable"
+                 background-support="disable"
+                 encryption="disable"
+                 install-location="auto"
+                 hwkey-event="enable"/>
+</widget>

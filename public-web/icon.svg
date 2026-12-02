@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!--
+    HearQA / Adi — Smart TV launcher icon (brand-exact vector source).
+    Design: full-bleed brand-blue gradient (depth, lit from top-left) + the
+    HearQA mark (white "H" + sound-wave arcs, identical to src/ui/Mark.tsx),
+    centered in the squircle-safe area. No own rounded corners — full-bleed so
+    Samsung's selective squircle mask rounds it correctly in every context.
+    Rasterized to PNG by build-icons.mjs.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="0.5" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="hi" cx="0.32" cy="0.04" r="0.95">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="11" flood-color="#0a2a66" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed gradient + top-left highlight for premium depth -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#hi)"/>
+
+  <!-- The HearQA mark, scaled into the safe area (≈22% total margin) -->
+  <g filter="url(#sh)" transform="translate(256 256) scale(0.78) translate(-250 -256)">
+    <rect x="76" y="112" width="56" height="288" rx="28" fill="#ffffff"/>
+    <rect x="212" y="112" width="56" height="288" rx="28" fill="#ffffff"/>
+    <rect x="132" y="228" width="80" height="56" rx="28" fill="#ffffff"/>
+    <path d="M296 192a68 68 0 0 1 0 128" stroke="#ffffff" stroke-width="34" stroke-linecap="round" fill="none"/>
+    <path d="M320 152a104 104 0 0 1 0 208" stroke="#ffffff" stroke-width="28" stroke-linecap="round" fill="none" opacity="0.6"/>
+  </g>
+</svg>

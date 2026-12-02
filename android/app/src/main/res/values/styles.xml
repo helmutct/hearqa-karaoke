@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+    </style>
+
+
+    <!--
+      THE LAUNCH SCREEN, and why it is not a bitmap.
+
+      This was `@drawable/splash` — Capacitor's stock 480x320 template, which is
+      pure #ffffff (verified by decoding it) and byte-identical across
+      hearqa-tv, hearqa-music and this app. The web app paints on #09090b, so
+      every cold start flashed WHITE until the WebView's first paint. That flash
+      was reported as "the TV app opening before karaoke"; it was never another
+      app.
+
+      Using the androidx `Theme.SplashScreen` attributes rather than
+      `android:background`:
+
+        * ONE vector covers every density and aspect ratio. The bitmap approach
+          needs 11 PNGs per app (portrait + landscape x 5 densities + default)
+          and still stretches on a TV, which is neither.
+        * `core-splashscreen` is ALREADY a dependency here, and it backports
+          these attributes to API 21 — so this is not an "Android 12+ only"
+          change despite the API's origin. minSdk is 24, so every supported
+          device is covered.
+        * `postSplashScreenTheme` is what hands over to the real theme. Without
+          it the launch theme stays applied after the splash is dismissed and
+          the activity keeps the splash background instead of the app's.
+
+      A branded blue splash would have traded a white flash for a blue one. The
+      fix is matching the app background exactly, so there is no transition to
+      see at all.
+    -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splashBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

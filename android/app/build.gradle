@@ -1,0 +1,102 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "com.hearqa.karaoke"
+    // INLINE, not `rootProject.ext.*`. AGP 9 resolves the `android` block before
+    // the root project's `ext` is populated, so the indirection that worked on
+    // AGP 8 evaluates to null and the build fails with a bare
+    // "compileSdk is not specified". `variables.gradle` still declares these for
+    // the Capacitor plugin subprojects, which are on their own evaluation order
+    // and continue to read them — so the values are duplicated deliberately.
+    // hearqa-tv and hearqa-music carry the same duplication for the same reason.
+    compileSdk = 36
+    defaultConfig {
+        applicationId "com.hearqa.karaoke"
+        minSdk = 24
+        targetSdk = 36
+        // Bump BOTH before every release: a duplicate versionCode is rejected by
+        // any store, and a sideloader cannot tell two builds apart without a
+        // changed versionName. See RELEASE.md.
+        versionCode 2
+        versionName "1.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    signingConfigs {
+        release {
+            // Read from android/keystore.properties, which is gitignored along
+            // with the .jks itself. The keystore IS the app's identity: Android
+            // refuses an update signed by a different key, so committing it
+            // would let anyone ship a malicious update and losing it strands
+            // every install with no upgrade path.
+            //
+            // Absent on a fresh clone and in CI, and that must NOT break the
+            // DEBUG build — `assembleDebug` has to keep working for anyone who
+            // has not been given the signing material.
+            //
+            // Backed up to AWS Secrets Manager as hearqa/android-karaoke-keystore
+            // (restore verified byte-identical). A DIFFERENT key from
+            // hearqa-tv's and hearqa-music's — three apps, three identities.
+            def props = file('../keystore.properties')
+            if (props.exists()) {
+                def p = new Properties()
+                props.withInputStream { p.load(it) }
+                storeFile file('hearqa-karaoke-release.jks')
+                storePassword p['HEARQA_KARAOKE_KEYSTORE_PASSWORD']
+                keyAlias 'hearqa-karaoke'
+                keyPassword p['HEARQA_KARAOKE_KEYSTORE_PASSWORD']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // `proguard-android-optimize.txt`, not `proguard-android.txt`: AGP 9
+            // removed the latter, and referencing it fails the configuration
+            // phase outright.
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Only when the material is present — otherwise Gradle fails the
+            // whole configuration phase, taking the debug build (and CI) down
+            // with it. The check is duplicated from signingConfigs on purpose:
+            // one guard protects `storeFile`, this one protects the assignment.
+            if (file('../keystore.properties').exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
