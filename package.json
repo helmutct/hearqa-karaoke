@@ -12,7 +12,7 @@
     "check-platform": "node scripts/check-platform.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:unit": "tsx --test \"src/**/*.test.ts\"",
+    "test:unit": "node scripts/check-offline-deps.mjs --check && tsx --test \"src/**/*.test.ts\"",
     "build": "node scripts/check-i18n.mjs && node scripts/check-platform.mjs && node scripts/check-oauth-scheme.mjs && tsc --noEmit && npm run lint && npm run test:unit && vite build && node scripts/stage-tizen.mjs",
     "build:web": "node scripts/check-i18n.mjs && node scripts/check-platform.mjs && node scripts/check-oauth-scheme.mjs && tsc --noEmit && npm run lint && npm run test:unit && vite build --config vite.web.config.ts",
     "deploy:web": "npm run build:web && bash scripts/deploy-web.sh",
