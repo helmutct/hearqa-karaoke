@@ -31,6 +31,12 @@ Escolha versão com **mais de 45 dias**, e confira com
 `node scripts/check-offline-deps.mjs` (roda sem rede, e já faz parte do
 `npm run test:unit`).
 
+⚠️ **Toda dependência direta é fixada em versão EXATA, sem `^` nem `~`.** O
+lockfile já torna o `npm ci` determinístico; o que o range muda é o dia em que
+alguém resolve de novo — `npm install <outro-pacote>` sobe dentro do `^` e
+pode trazer versão recente demais, desfazendo em silêncio uma escolha medida.
+Um teste falha se um `^` voltar.
+
 Vale o dobro aqui: a TV é um alvo com runtime antigo, e dependência nova
 costuma trazer sintaxe que o navegador da Tizen não entende.
 

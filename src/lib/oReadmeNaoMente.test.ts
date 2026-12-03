@@ -74,3 +74,31 @@ test('O GATE DE DEPENDÊNCIA ESTÁ LIGADO AO test:unit', () => {
     'o conferidor precisa rodar ANTES dos testes, senão ninguém o chama',
   );
 });
+
+test('NENHUMA DEPENDÊNCIA FLUTUA', () => {
+  // ⚠️ TODA dependência direta é fixada em versão EXATA, sem `^` nem `~`.
+  //
+  // O lockfile já torna o `npm ci` determinístico, então o range não muda a
+  // instalação do dia a dia. O que ele muda é o DIA EM QUE ALGUÉM RESOLVE DE
+  // NOVO: aí o npm sobe dentro do range e pode trazer uma versão recente
+  // demais para o espelho offline — desfazendo em silêncio uma escolha que
+  // foi medida.
+  //
+  // Caso concreto: `fake-indexeddb` estava em `^6.2.8`, versão com 25 dias.
+  // Hoje está em `6.2.6`, com 48. Sem o pin, o circunflexo desfaria isso na
+  // próxima vez que alguém instalasse qualquer outro pacote.
+  const pkg = JSON.parse(readFileSync(join(RAIZ, 'package.json'), 'utf8'));
+  const flutuando = [];
+  for (const sec of ['dependencies', 'devDependencies']) {
+    for (const [nome, faixa] of Object.entries(pkg[sec] ?? {})) {
+      if (typeof faixa === 'string' && /^[\^~]/.test(faixa)) {
+        flutuando.push(`${nome}: ${faixa}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    flutuando,
+    [],
+    'estas dependências podem subir sozinhas num resolve — fixe a versão exata',
+  );
+});
